@@ -1,0 +1,10 @@
+faster-whisper>=1.0.0
+sounddevice>=0.4.6
+numpy>=1.24
+webrtcvad-wheels>=2.0.11
+pystray>=0.19
+Pillow>=10.0.0
+keyboard>=0.13.5
+psutil>=5.9
+uiautomation>=2.0.18
+pyinstaller>=6.0.0
