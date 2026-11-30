@@ -37,3 +37,5 @@ jobs:
       with:
         name: MeuApp-macOS
         path: dist/MeuApp.app # O PyInstaller coloca o resultado na pasta 'dist'
+__pycache__/
+.pytest_cache/

@@ -21,6 +21,20 @@ Diga **"Ai Carinha"** + comando, na mesma frase ou logo depois do bipe.
 
 Qualquer fala sem palavra-chave vai direto para o Claude.
 
+### Palavra de ativação
+Aceita as variações que o reconhecimento costuma escrever: "Aí, carinha", "Ei Karinha",
+"Hey carinha", "A carinha", "Aicarinha" e também "Ok, Ai Carinha..." (até a 4ª palavra).
+Para trocar ou adicionar outra: `"wake_words": ["ai carinha", "ei computador"]` no config.json.
+Se estiver aceitando coisa demais, suba `wake_fuzzy` (ex.: 0.85); se não estiver ouvindo, baixe (ex.: 0.7).
+
+### Apps
+Não precisa mais cadastrar tudo: o Ai Carinha encontra sozinho os apps do Menu Iniciar e da
+Microsoft Store (WhatsApp, Spotify, Word, Discord, VS Code...). Tolera erro de pronúncia:
+"abrir o uórd", "abre o spotfai", "abrir whats", "abrir code".
+Bandeja > **Ver apps reconhecidos** mostra a lista. Para apelidos, use `"apps"` no config.json
+(ex.: `"musica": "spotify:"`) e depois bandeja > **Recarregar configuração e apps**.
+Verbos aceitos: abrir/abre/abra, iniciar, executar, rodar, ligar. Dizer só o nome ("Ai Carinha, Spotify") também abre.
+
 ## Segurança
 - Sem área de transferência: texto digitado via SendInput Unicode.
 - Só digita se a janela em foco for `claude.exe` ou `chrome.exe` (allowlist).
@@ -43,10 +57,20 @@ Trocar o logo sem recompilar: salvar o PNG como `%APPDATA%\AiCarinha\logo.png` e
 `%APPDATA%\AiCarinha\config.json` (criado na 1ª execução). Ajustar:
 - `claude_path`, `chrome_path` se instalados em outro lugar.
 - `claude_new_chat_hotkey` (padrão `ctrl+n`) — confirmar no seu Claude Desktop.
-- `apps`: `"nome falado": "caminho do exe"`.
+- `apps`: apelidos `"nome falado": "caminho, .lnk, protocolo (spotify:) ou shell:AppsFolder\\..."`.
+- `input_device`: `null` = microfone padrão; ou o número / parte do nome (ex.: `"Headset"`). A lista de microfones sai no log ao iniciar.
+- `min_rms`: volume mínimo de fala. Ruído de ventilador/TV dispara o indicador? suba (0.02). Não ouve você? desça (0.006).
+- `vad_aggressiveness`: 3 (padrão) ignora mais ruído.
 - `model_size`: `small` (padrão). `base` = mais leve; `medium` = mais preciso.
 
 Log: `%APPDATA%\AiCarinha\log.txt`.
+
+## Se ficar em loop "Ouvindo / Entendendo / Executando"
+Corrigido na versão 4 do config (atualiza sozinho ao abrir o .exe novo). Causas eram:
+o prompt do reconhecimento listava comandos e o Whisper "ouvia" esses comandos no ruído;
+o bipe do próprio app era captado como fala; e falas acumuladas na fila eram executadas em sequência.
+Agora: ruído e frases inventadas ("Obrigado.", "Legendas pela comunidade...") são descartados
+(aparece "Ignorado" no log), o microfone fica surdo durante bipes/execução e a fila é limpa após cada comando.
 
 ## Testar primeiro
 - Campo do chat do Claude: localizado via UI Automation. Se não achar, digita no foco atual — conferir no log.

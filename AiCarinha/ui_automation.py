@@ -256,11 +256,19 @@ class Automator:
     def search(self, query: str) -> bool:
         return self.open_url(self.cfg["search_url"].format(q=urllib.parse.quote_plus(query)))
 
-    # Apps locais (só os cadastrados no config)
-    def open_app(self, path: str) -> bool:
+    # Apps locais (config + Menu Iniciar + Microsoft Store)
+    def open_app(self, target: str) -> bool:
+        target = os.path.expandvars(target)
+        log.info("Abrindo app: %s", target)
         try:
-            os.startfile(os.path.expandvars(path))
+            os.startfile(target)
             return True
         except Exception:
-            log.exception("Falha ao abrir %s", path)
+            log.warning("os.startfile falhou para %s; tentando pelo Explorer", target, exc_info=True)
+        try:
+            # explorer.exe entende shell:AppsFolder\..., protocolos (spotify:) e .lnk
+            subprocess.Popen(["explorer.exe", target])
+            return True
+        except Exception:
+            log.exception("Falha ao abrir %s", target)
             return False
