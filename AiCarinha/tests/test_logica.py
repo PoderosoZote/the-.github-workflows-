@@ -84,3 +84,15 @@ def test_apps_foneticos():
     assert route("abrir o uórd", c).label == "Word"
     assert route("abrir o spotfai", c).label == "Spotify"
     assert route("abrir o uatsap", c).label == "WhatsApp"
+
+
+def test_wake_sem_falso_positivo():
+    for t in ["eu comprei farinha de trigo", "a marinha chegou", "ela caminha devagar",
+              "a farinha acabou", "ai que carinha fofa", "olha a sardinha"]:
+        assert G.find(t) is None, t
+
+
+def test_wake_grafias_k():
+    for t in ["Ai Karina, abrir calculadora", "Ai, Carina, abrir calculadora",
+              "Karinha, abrir calculadora", "Aikarina abrir calculadora"]:
+        assert G.find(t) == "abrir calculadora", t

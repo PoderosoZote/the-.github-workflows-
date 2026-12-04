@@ -24,6 +24,8 @@ Qualquer fala sem palavra-chave vai direto para o Claude.
 ### Palavra de ativação
 Aceita as variações que o reconhecimento costuma escrever: "Aí, carinha", "Ei Karinha",
 "Hey carinha", "A carinha", "Aicarinha" e também "Ok, Ai Carinha..." (até a 4ª palavra).
+Também "Ai Karina" / "Carina". Palavras parecidas no meio da conversa ("farinha", "marinha",
+"ela caminha", "que carinha fofa") **não** ativam: "Carinha" sozinho só vale no começo da frase.
 Para trocar ou adicionar outra: `"wake_words": ["ai carinha", "ei computador"]` no config.json.
 Se estiver aceitando coisa demais, suba `wake_fuzzy` (ex.: 0.85); se não estiver ouvindo, baixe (ex.: 0.7).
 

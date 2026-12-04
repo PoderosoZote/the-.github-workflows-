@@ -33,6 +33,20 @@ def _sim(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a, b).ratio()
 
 
+def _wphon(s: str) -> str:
+    """Grafias que soam igual: "Karinha"/"Carina"/"Carinha" -> "carina"."""
+    return s.replace("k", "c").replace("y", "i").replace("h", "")
+
+
+def _core_sim(tok: str, core: str) -> float:
+    """Similaridade com o núcleo ("carinha"). Exige a mesma letra inicial:
+    "farinha", "marinha", "sardinha" não acordam o assistente."""
+    a, b = _wphon(tok), _wphon(core)
+    if not a or not b or a[0] != b[0]:
+        return 0.0
+    return _sim(a, b)
+
+
 class WakeWordGate:
     """Só passa o que vier depois da palavra de ativação.
     A palavra sozinha arma a escuta por alguns segundos."""
@@ -45,24 +59,26 @@ class WakeWordGate:
         self.search_words = max(1, search_words)
         self.armed_until = 0.0
 
-    def _match_at(self, toks: List[Tuple[str, int]], i: int) -> Optional[int]:
+    def _match_at(self, toks: List[Tuple[str, int]], i: int,
+                  allow_core_only: bool = False) -> Optional[int]:
         """Posição do token logo após a palavra de ativação, se ela começar em i."""
         for phrase in self.phrases:
             core = phrase[-1]
             lead = phrase[:-1]
             n = len(toks)
             # "aicarinha" colado
-            if _sim(toks[i][0], "".join(phrase)) >= self.fuzzy:
+            if _sim(_wphon(toks[i][0]), _wphon("".join(phrase))) >= max(self.fuzzy, 0.9):
                 return i + 1
-            # interjeição/1ª palavra + núcleo ("ai carinha", "ei karinha")
+            # interjeição/1ª palavra + núcleo ("ai carinha", "ei karinha", "aí, carina")
             if lead and i + len(lead) < n:
                 head = toks[i:i + len(lead)]
                 head_ok = all(t in INTERJECTIONS or _sim(t, w) >= self.fuzzy
                               for (t, _), w in zip(head, lead))
-                if head_ok and _sim(toks[i + len(lead)][0], core) >= self.fuzzy:
+                if head_ok and _core_sim(toks[i + len(lead)][0], core) >= self.fuzzy:
                     return i + len(lead) + 1
-            # só o núcleo ("Carinha, abrir...") — exige quase igual
-            if _sim(toks[i][0], core) >= max(self.fuzzy, 0.85):
+            # só o núcleo ("Carinha, abrir...") — só no começo da frase e quase igual,
+            # senão "que carinha fofa" ou "ela caminha" acordariam o assistente
+            if (i == 0 or allow_core_only) and _core_sim(toks[i][0], core) >= 0.9:
                 return i + 1
         return None
 
@@ -77,7 +93,7 @@ class WakeWordGate:
                 continue
             # "Ai Carinha, Ai Carinha, abrir..." -> pula repetições
             while end < len(toks):
-                nxt = self._match_at(toks, end)
+                nxt = self._match_at(toks, end, allow_core_only=True)
                 if nxt is None:
                     break
                 end = nxt
